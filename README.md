@@ -1,12 +1,30 @@
 # kaizen-backlog
 
-A git-native Kaizen backlog for process improvements, plus a Cursor/Claude **kaizen** skill that creates and updates the tasks.
+A git-native backlog for **continual improvement of how you work with Cursor and Claude**.
 
-This repository is a **GitHub Template**. You get an empty board and the skill. After that, every commit is yours. When the public template ships a better skill or task template, you can pull **only those engine files** — your `tasks/` stay untouched.
+When a session goes wrong, a skill is missing, or a lesson would die in chat history — capture it as a task, decide the fix (skill, rule, checklist), and close the loop. That is Kaizen: small, documented improvements, not a one-off cleanup.
+
+ISO 9001 asks the same of a quality system: Plan, Do, Check, Act (continual improvement). This repo is that loop for agent-assisted development. It is not an ISO 9001 certified QMS.
+
+```mermaid
+flowchart LR
+  Observe[Observe a gap] --> Capture[Capture a task]
+  Capture --> Decide[Decide the fix]
+  Decide --> Ship[Ship skill / rule / checklist]
+  Ship --> Observe
+```
+
+This repository is a **GitHub Template**. You get an empty board and a Cursor/Claude **kaizen** skill. After that, every commit is yours. When the public template ships a better skill or task template, you can pull **only those engine files** — your `tasks/` stay untouched.
+
+## What this is not
+
+- **Not a product backlog.** Feature ideas belong in the product, not here.
+- **Not a wiki.** The living artifact is a task with a Decision Log, then a skill, rule, or checklist you actually use.
+- **Not someone else's process dump.** The template ships empty. Your gaps, your fixes, your git history.
 
 ## Use this template
 
-1. On GitHub, click **Use this template** → **Create a new repository**.  
+1. On GitHub, click **Use this template** → **Create a new repository**.
    Do not fork. A fork keeps this project's history and an upstream PR relationship you do not want for a personal backlog.
 2. Clone your new repo.
 3. Open it in Cursor (or Claude Code). The project skill `.cursor/skills/kaizen/` and the always-on rule `.cursor/rules/kaizen.mdc` load with the repo.
