@@ -1,9 +1,9 @@
 ---
-description: Enforces procedures task discipline — decision logging, board sync, template compliance, commit format
+description: Enforces kaizen task discipline — decision logging, board sync, template compliance, commit format
 alwaysApply: true
 ---
 
-# Procedures Rules
+# Kaizen Rules
 
 ## Decision Log Rule (STRICT)
 
@@ -25,9 +25,9 @@ New tasks must follow the template in `templates/task.md`. All frontmatter keys 
 
 ## Commit Format
 
-- Task creation: `procedures: add task {id} — {slug}`
-- Task update: `procedures: update task {id} — {summary}`
-- Board-only regen: `procedures: regenerate board`
+- Task creation: `kaizen: add task {id} — {slug}`
+- Task update: `kaizen: update task {id} — {summary}`
+- Board-only regen: `kaizen: regenerate board`
 
 ## Status Transitions
 

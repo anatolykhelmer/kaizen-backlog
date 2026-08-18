@@ -1,14 +1,14 @@
-# agent-procedures — Template Design
+# kaizen-backlog — Template Design
 
 **Date:** 2026-08-18
 **Status:** Approved
-**Origin:** Conversation about open-sourcing anatoly-procedures as a GitHub Template plus an updatable `procedures` skill.
+**Origin:** Conversation about open-sourcing anatoly-procedures as a GitHub Template plus an updatable skill. Renamed from `agent-procedures` to `kaizen-backlog` the same day.
 
 ---
 
 ## Purpose
 
-A public GitHub Template for a git-native Kaizen process-improvement backlog. A third-party developer creates their own repo from the template (or clones it once). From that moment their `tasks/` history is only theirs. The **engine** — the `procedures` skill, the project rule, and `templates/task.md` — can be pulled from upstream later without touching their tasks.
+A public GitHub Template for a git-native Kaizen process-improvement backlog. A third-party developer creates their own repo from the template (or clones it once). From that moment their `tasks/` history is only theirs. The **engine** — the `kaizen` skill, the project rule, and `templates/task.md` — can be pulled from upstream later without touching their tasks.
 
 This is not a knowledge base and not a dump of anyone's personal backlog. It ships empty.
 
@@ -22,12 +22,12 @@ This is not a knowledge base and not a dump of anyone's personal backlog. It shi
 ## Layout
 
 ```
-agent-procedures/
+kaizen-backlog/
 ├── .cursor/
-│   ├── skills/procedures/SKILL.md   # engine — Cursor project skill
-│   └── rules/procedures.mdc         # engine — always-on project rule
+│   ├── skills/kaizen/SKILL.md       # engine — Cursor project skill
+│   └── rules/kaizen.mdc             # engine — always-on project rule
 ├── .claude/
-│   └── skills/procedures -> ../../.cursor/skills/procedures
+│   └── skills/kaizen -> ../../.cursor/skills/kaizen
 ├── tasks/
 │   ├── code-quality/.gitkeep
 │   ├── ai-workflow/.gitkeep
@@ -50,9 +50,9 @@ agent-procedures/
 
 | Engine (updatable) | Instance (never overwritten) |
 |---|---|
-| `.cursor/skills/procedures/` | `tasks/**` |
-| `.cursor/rules/procedures.mdc` | `BOARD.md` |
-| `.claude/skills/procedures` | User commits, remotes, extra files |
+| `.cursor/skills/kaizen/` | `tasks/**` |
+| `.cursor/rules/kaizen.mdc` | `BOARD.md` |
+| `.claude/skills/kaizen` | User commits, remotes, extra files |
 | `templates/task.md` | |
 | `scripts/update-engine.sh` | |
 | `ENGINE_MANIFEST` | |
@@ -61,13 +61,13 @@ agent-procedures/
 
 1. On GitHub, mark the repo as a Template.
 2. User clicks **Use this template** (or clones once and deletes `.git` / re-inits). Result: a new repo whose first commit they own. Not a fork.
-3. They add tasks with `"create procedures task"`. All further commits are theirs.
+3. They add tasks with `"create kaizen task"`. All further commits are theirs.
 4. To get engine updates: `git remote add upstream <template-url>` once, then `./scripts/update-engine.sh`. The script fetches upstream and checks out only `ENGINE_MANIFEST` paths. It does not commit.
 
 ## Skill contract
 
-- **Name:** `procedures`
-- **Triggers:** "create procedures task", "update procedures task", plus mentions of a process-improvement / lesson-learned / workflow-gap for this backlog.
+- **Name:** `kaizen`
+- **Triggers:** "create kaizen task", "update kaizen task", plus mentions of a process-improvement / lesson-learned / workflow-gap for this backlog.
 - **Repo root:** `git rev-parse --show-toplevel`, or walk up from cwd until `templates/task.md` and `tasks/` exist. Never a hardcoded absolute path.
 - **Lifecycle, template, board, commits:** same as the original anatoly-procedures design (create / update / status transitions / BOARD regen / commit message format), without control-liveness.
 - **IDs:** `max(existing) + 1`, zero-padded to 3 digits, gaps never reused.

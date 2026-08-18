@@ -1,23 +1,23 @@
 ---
-name: procedures
+name: kaizen
 description: >-
-  Use when the user says "create procedures task", "update procedures task",
+  Use when the user says "create kaizen task", "update kaizen task",
   or mentions adding a process improvement, lesson learned, or workflow gap
-  to the procedures backlog.
+  to the kaizen backlog.
 ---
 
-# Procedures Task Management
+# Kaizen Task Management
 
 Git-native task backlog for continuous process improvement (Kaizen).
 
 **Repo root:** the git top-level (`git rev-parse --show-toplevel`), or the nearest
 ancestor of the current directory that contains both `templates/task.md` and
 `tasks/`. Never hardcode a home-directory path. If neither method finds a root,
-ask the user where the procedures repo is.
+ask the user where the kaizen-backlog repo is.
 
 ## Commands
 
-### Create: "create procedures task"
+### Create: "create kaizen task"
 
 1. **Extract context** from the current conversation — what triggered the insight?
 2. **Ask the user** to confirm/refine (use AskQuestion when possible):
@@ -30,15 +30,15 @@ ask the user where the procedures repo is.
 3. **Determine next ID**: scan all files matching `tasks/**/*.md` under the repo root, extract IDs from frontmatter, compute `max + 1` (start at `001`). Zero-pad to 3 digits.
 4. **Create task file** at `tasks/{category}/{id}-{slug}.md` using the template at `templates/task.md`. Fill all fields. Write the Trigger section with full context from the conversation. Write a meaningful Problem analysis. Populate initial Decision Log entry.
 5. **Regenerate BOARD.md** (see Board Generation below).
-6. **Git commit**: `procedures: add task {id} — {slug}`
+6. **Git commit**: `kaizen: add task {id} — {slug}`
 
-### Update: "update procedures task {id}"
+### Update: "update kaizen task {id}"
 
 1. **Find and read** the task file matching the given ID under `tasks/`.
 2. **Add Decision Log entry** with today's date and a summary of the decisions from the current conversation.
 3. **Update any affected sections** — Expected Deliverable, Acceptance Criteria, status, priority, etc.
 4. **Regenerate BOARD.md** if any board-visible field changed (`status`, `priority`, `impact`, `effort`, `title`, `category`).
-5. **Git commit**: `procedures: update task {id} — {summary}`
+5. **Git commit**: `kaizen: update task {id} — {summary}`
 
 ### Status changes
 

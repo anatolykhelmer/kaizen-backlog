@@ -21,14 +21,14 @@ die_dirty() {
   exit 2
 }
 
-ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || die "not a git repository. Run this from a procedures clone."
+ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || die "not a git repository. Run this from a kaizen-backlog clone."
 cd "$ROOT"
 
 DEFAULT_PATHS=(
   ENGINE_MANIFEST
-  .cursor/skills/procedures/
-  .cursor/rules/procedures.mdc
-  .claude/skills/procedures
+  .cursor/skills/kaizen/
+  .cursor/rules/kaizen.mdc
+  .claude/skills/kaizen
   templates/task.md
   scripts/update-engine.sh
 )
@@ -62,18 +62,18 @@ fi
 
 REF=""
 if [[ -n "${UPSTREAM_URL:-}" ]]; then
-  git fetch --quiet -- "$UPSTREAM_URL" "+refs/heads/main:refs/agent-procedures/upstream-main" \
-    || git fetch --quiet -- "$UPSTREAM_URL" "+refs/heads/master:refs/agent-procedures/upstream-master" \
+  git fetch --quiet -- "$UPSTREAM_URL" "+refs/heads/main:refs/kaizen-backlog/upstream-main" \
+    || git fetch --quiet -- "$UPSTREAM_URL" "+refs/heads/master:refs/kaizen-backlog/upstream-master" \
     || die "failed to fetch UPSTREAM_URL ($UPSTREAM_URL)"
-  if git rev-parse --verify --quiet refs/agent-procedures/upstream-main >/dev/null; then
-    REF="refs/agent-procedures/upstream-main"
+  if git rev-parse --verify --quiet refs/kaizen-backlog/upstream-main >/dev/null; then
+    REF="refs/kaizen-backlog/upstream-main"
   else
-    REF="refs/agent-procedures/upstream-master"
+    REF="refs/kaizen-backlog/upstream-master"
   fi
 else
   git remote get-url upstream >/dev/null 2>&1 || die "no upstream remote.
 Add one:
-  git remote add upstream <url-of-the-agent-procedures-template>
+  git remote add upstream https://github.com/anatolykhelmer/kaizen-backlog.git
 Or set UPSTREAM_URL."
   git fetch --quiet upstream
   if git rev-parse --verify --quiet upstream/main >/dev/null; then

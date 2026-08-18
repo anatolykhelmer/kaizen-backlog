@@ -1,8 +1,8 @@
 # Paths replaced by scripts/update-engine.sh. One path per line.
 # Comments and blank lines are ignored.
 ENGINE_MANIFEST
-.cursor/skills/procedures/
-.cursor/rules/procedures.mdc
-.claude/skills/procedures
+.cursor/skills/kaizen/
+.cursor/rules/kaizen.mdc
+.claude/skills/kaizen
 templates/task.md
 scripts/update-engine.sh

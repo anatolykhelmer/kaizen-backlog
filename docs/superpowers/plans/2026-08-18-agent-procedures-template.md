@@ -1,4 +1,6 @@
-# agent-procedures Template Implementation Plan
+# kaizen-backlog Template Implementation Plan
+
+> Renamed from `agent-procedures` on 2026-08-18. Historical steps below still say `procedures` where that was the original filename.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 

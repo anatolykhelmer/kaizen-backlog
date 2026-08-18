@@ -52,7 +52,7 @@ assert_eq "$status" "1" "missing upstream remote should exit 1"
 upstream="$FIXTURE/upstream.git"
 git_init "$upstream"
 
-mkdir -p "$upstream/.cursor/skills/procedures" \
+mkdir -p "$upstream/.cursor/skills/kaizen" \
   "$upstream/.cursor/rules" \
   "$upstream/.claude/skills" \
   "$upstream/templates" \
@@ -61,16 +61,16 @@ mkdir -p "$upstream/.cursor/skills/procedures" \
 
 cat > "$upstream/ENGINE_MANIFEST" <<'EOF'
 ENGINE_MANIFEST
-.cursor/skills/procedures/
-.cursor/rules/procedures.mdc
-.claude/skills/procedures
+.cursor/skills/kaizen/
+.cursor/rules/kaizen.mdc
+.claude/skills/kaizen
 templates/task.md
 scripts/update-engine.sh
 EOF
 
-echo "ENGINE_MARKER=upstream-v2" > "$upstream/.cursor/skills/procedures/SKILL.md"
-echo "rule-v2" > "$upstream/.cursor/rules/procedures.mdc"
-ln -sfn ../../.cursor/skills/procedures "$upstream/.claude/skills/procedures"
+echo "ENGINE_MARKER=upstream-v2" > "$upstream/.cursor/skills/kaizen/SKILL.md"
+echo "rule-v2" > "$upstream/.cursor/rules/kaizen.mdc"
+ln -sfn ../../.cursor/skills/kaizen "$upstream/.claude/skills/kaizen"
 echo "template-v2" > "$upstream/templates/task.md"
 # The script under test is copied into upstream as the "new" engine script
 cp "$SCRIPT" "$upstream/scripts/update-engine.sh"
@@ -81,25 +81,25 @@ git -C "$upstream" commit -q -m "engine v2"
 
 user="$FIXTURE/user"
 git_init "$user"
-mkdir -p "$user/.cursor/skills/procedures" \
+mkdir -p "$user/.cursor/skills/kaizen" \
   "$user/.cursor/rules" \
   "$user/.claude/skills" \
   "$user/templates" \
   "$user/scripts" \
   "$user/tasks/process"
 
-echo "ENGINE_MARKER=old" > "$user/.cursor/skills/procedures/SKILL.md"
-echo "rule-old" > "$user/.cursor/rules/procedures.mdc"
-ln -sfn ../../.cursor/skills/procedures "$user/.claude/skills/procedures"
+echo "ENGINE_MARKER=old" > "$user/.cursor/skills/kaizen/SKILL.md"
+echo "rule-old" > "$user/.cursor/rules/kaizen.mdc"
+ln -sfn ../../.cursor/skills/kaizen "$user/.claude/skills/kaizen"
 echo "template-old" > "$user/templates/task.md"
 cp "$SCRIPT" "$user/scripts/update-engine.sh"
 chmod +x "$user/scripts/update-engine.sh"
 
 cat > "$user/ENGINE_MANIFEST" <<'EOF'
 ENGINE_MANIFEST
-.cursor/skills/procedures/
-.cursor/rules/procedures.mdc
-.claude/skills/procedures
+.cursor/skills/kaizen/
+.cursor/rules/kaizen.mdc
+.claude/skills/kaizen
 templates/task.md
 scripts/update-engine.sh
 EOF
@@ -111,7 +111,7 @@ git -C "$user" commit -q -m "user instance with old engine"
 git -C "$user" remote add upstream "$upstream"
 
 # dirty engine without --force → exit 2
-echo "local-dirty" >> "$user/.cursor/skills/procedures/SKILL.md"
+echo "local-dirty" >> "$user/.cursor/skills/kaizen/SKILL.md"
 set +e
 (cd "$user" && bash ./scripts/update-engine.sh) >/dev/null 2>"$FIXTURE/dirty.err"
 status=$?
@@ -121,7 +121,7 @@ assert_eq "$status" "2" "dirty engine without --force should exit 2"
 # --force should succeed and replace engine, keep the user task
 (cd "$user" && bash ./scripts/update-engine.sh --force) >/dev/null
 
-grep -q "ENGINE_MARKER=upstream-v2" "$user/.cursor/skills/procedures/SKILL.md" \
+grep -q "ENGINE_MARKER=upstream-v2" "$user/.cursor/skills/kaizen/SKILL.md" \
   || fail "skill was not updated from upstream"
 grep -q "USER_TASK_BODY" "$user/tasks/process/001-keep-me.md" \
   || fail "user task content was lost"
@@ -133,11 +133,11 @@ if git -C "$user" status --porcelain -- "tasks/process/001-keep-me.md" | grep -q
 fi
 
 # clean run: reset user engine to old, commit, update without --force
-echo "ENGINE_MARKER=old" > "$user/.cursor/skills/procedures/SKILL.md"
+echo "ENGINE_MARKER=old" > "$user/.cursor/skills/kaizen/SKILL.md"
 git -C "$user" add -A
 git -C "$user" commit -q -m "revert skill to old"
 (cd "$user" && bash ./scripts/update-engine.sh) >/dev/null
-grep -q "ENGINE_MARKER=upstream-v2" "$user/.cursor/skills/procedures/SKILL.md" \
+grep -q "ENGINE_MARKER=upstream-v2" "$user/.cursor/skills/kaizen/SKILL.md" \
   || fail "clean update did not pull upstream skill"
 grep -q "USER_TASK_BODY" "$user/tasks/process/001-keep-me.md" \
   || fail "user task content was lost on clean update"

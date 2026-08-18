@@ -1,4 +1,4 @@
-# Procedures Board
+# Kaizen Board
 
 > Auto-generated — do not edit manually.
 > Last updated: 2026-08-18
