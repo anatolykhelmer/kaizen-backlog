@@ -1,0 +1,46 @@
+---
+description: Enforces procedures task discipline — decision logging, board sync, template compliance, commit format
+alwaysApply: true
+---
+
+# Procedures Rules
+
+## Decision Log Rule (STRICT)
+
+Any conversation that discusses a task MUST result in an update to that task's Decision Log section. Decisions made in conversation that aren't captured in the task document are considered lost. No exceptions.
+
+After any discussion about a task:
+1. Add a new entry under `## Decision Log` with today's date and a summary of what was decided
+2. Update any affected sections (Expected Deliverable, Acceptance Criteria, status, priority, etc.)
+
+## Board Sync
+
+Regenerate `BOARD.md` after any change to a board-visible field: `status`, `priority`, `impact`, `effort`, `title`, `category`.
+
+To regenerate: scan all `tasks/**/*.md` files, parse YAML frontmatter, group by status, sort within each group by priority tier (`critical` > `high` > `medium` > `low`) then by impact/effort score descending.
+
+## Template Compliance
+
+New tasks must follow the template in `templates/task.md`. All frontmatter keys must be present. `superseded_by` and `deliverable` may be empty strings until their respective status transitions. `related` may be an empty list.
+
+## Commit Format
+
+- Task creation: `procedures: add task {id} — {slug}`
+- Task update: `procedures: update task {id} — {summary}`
+- Board-only regen: `procedures: regenerate board`
+
+## Status Transitions
+
+```
+open → in-progress → done
+open → superseded
+in-progress → superseded
+done → superseded
+```
+
+When moving to `done`: `deliverable` field must be filled, all acceptance criteria checked.
+When moving to `superseded`: `superseded_by` field must link to the replacement task.
+
+## Task IDs
+
+Assigned as `max(existing IDs) + 1`, starting at `001`. Gaps from deleted files are never reused. IDs are zero-padded to 3 digits.

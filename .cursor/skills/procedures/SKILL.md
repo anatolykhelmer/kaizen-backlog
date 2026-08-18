@@ -1,0 +1,78 @@
+---
+name: procedures
+description: >-
+  Use when the user says "create procedures task", "update procedures task",
+  or mentions adding a process improvement, lesson learned, or workflow gap
+  to the procedures backlog.
+---
+
+# Procedures Task Management
+
+Git-native task backlog for continuous process improvement (Kaizen).
+
+**Repo root:** the git top-level (`git rev-parse --show-toplevel`), or the nearest
+ancestor of the current directory that contains both `templates/task.md` and
+`tasks/`. Never hardcode a home-directory path. If neither method finds a root,
+ask the user where the procedures repo is.
+
+## Commands
+
+### Create: "create procedures task"
+
+1. **Extract context** from the current conversation — what triggered the insight?
+2. **Ask the user** to confirm/refine (use AskQuestion when possible):
+   - Title (propose one based on context)
+   - Category: `code-quality` | `ai-workflow` | `deployment` | `testing` | `process` | new category
+   - Impact (1-5): how much damage if this recurs
+   - Effort (1-5): estimated effort to implement the fix
+   - Priority: `critical` | `high` | `medium` | `low` (default: `medium`, or infer from impact/effort)
+   - Expected deliverable type (Cursor skill, rule, checklist, code change, ticket, etc.)
+3. **Determine next ID**: scan all files matching `tasks/**/*.md` under the repo root, extract IDs from frontmatter, compute `max + 1` (start at `001`). Zero-pad to 3 digits.
+4. **Create task file** at `tasks/{category}/{id}-{slug}.md` using the template at `templates/task.md`. Fill all fields. Write the Trigger section with full context from the conversation. Write a meaningful Problem analysis. Populate initial Decision Log entry.
+5. **Regenerate BOARD.md** (see Board Generation below).
+6. **Git commit**: `procedures: add task {id} — {slug}`
+
+### Update: "update procedures task {id}"
+
+1. **Find and read** the task file matching the given ID under `tasks/`.
+2. **Add Decision Log entry** with today's date and a summary of the decisions from the current conversation.
+3. **Update any affected sections** — Expected Deliverable, Acceptance Criteria, status, priority, etc.
+4. **Regenerate BOARD.md** if any board-visible field changed (`status`, `priority`, `impact`, `effort`, `title`, `category`).
+5. **Git commit**: `procedures: update task {id} — {summary}`
+
+### Status changes
+
+When changing status:
+- `done`: Verify `deliverable` field is filled and all acceptance criteria are checked.
+- `superseded`: Verify `superseded_by` links to the replacement task ID.
+
+## Board Generation
+
+Regenerate `BOARD.md` at the repo root:
+
+1. Scan all `tasks/**/*.md` files.
+2. Parse YAML frontmatter from each file.
+3. Compute `score = impact / effort` for each task.
+4. Group tasks by `status`.
+5. Within each group, sort by: priority tier (`critical` > `high` > `medium` > `low`), then score descending.
+6. Write BOARD.md with:
+   - Summary table (counts per status)
+   - One section per status with a markdown table: `#`, `Task` (linked), `Category`, `Priority`, `Impact`, `Effort`, `Score`
+   - Empty status sections show `_No {status} tasks._`
+   - Header: `> Auto-generated — do not edit manually.` and `> Last updated: {today's date}`
+
+## Template Reference
+
+Task template is at `templates/task.md` (repo-relative). All frontmatter keys must be present. `superseded_by` and `deliverable` may be empty until their respective transitions. `related` may be `[]`.
+
+## Deliverable Paths
+
+Prefer a `~/` prefix for artifacts outside this repo (e.g. `~/.cursor/skills/foo/SKILL.md`). Use repo-relative paths for artifacts inside this repo.
+
+## Important
+
+- Every conversation about a task must update the task's Decision Log — this is non-negotiable
+- If the user mentions a category that doesn't exist, create the folder under `tasks/`
+- The task document is the single source of truth, not the conversation
+- Always commit after creating or updating a task
+- To refresh the skill, rule, and task template from the public template: `./scripts/update-engine.sh` (requires an `upstream` remote; does not touch `tasks/`)
