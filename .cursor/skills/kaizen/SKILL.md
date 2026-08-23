@@ -38,7 +38,7 @@ Never hardcode a home-directory path to the backlog in this skill.
    - Effort (1-5): estimated effort to implement the fix
    - Priority: `critical` | `high` | `medium` | `low` (default: `medium`, or infer from impact/effort)
    - Expected deliverable type (Cursor skill, rule, checklist, code change, ticket, etc.)
-3. **Determine next ID**: scan all files matching `tasks/**/*.md` under the repo root, extract IDs from frontmatter, compute `max + 1` (start at `001`). Zero-pad to 3 digits.
+3. **Determine next ID**: scan all files matching `tasks/**/*.md` under the backlog root, extract IDs from frontmatter, compute `max + 1` (start at `001`). Zero-pad to 3 digits.
 4. **Create task file** at `tasks/{category}/{id}-{slug}.md` using the template at `templates/task.md`. Fill all fields. Write the Trigger section with full context from the conversation. Write a meaningful Problem analysis. Populate initial Decision Log entry.
 5. **Regenerate BOARD.md** (see Board Generation below).
 6. **Git commit**: `kaizen: add task {id} — {slug}`
@@ -59,7 +59,7 @@ When changing status:
 
 ## Board Generation
 
-Regenerate `BOARD.md` at the repo root:
+Regenerate `BOARD.md` at the backlog root:
 
 1. Scan all `tasks/**/*.md` files.
 2. Parse YAML frontmatter from each file.
