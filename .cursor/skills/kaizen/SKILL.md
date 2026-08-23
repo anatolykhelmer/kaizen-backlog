@@ -10,10 +10,21 @@ description: >-
 
 Git-native task backlog for continuous process improvement (Kaizen).
 
-**Repo root:** the git top-level (`git rev-parse --show-toplevel`), or the nearest
-ancestor of the current directory that contains both `templates/task.md` and
-`tasks/`. Never hardcode a home-directory path. If neither method finds a root,
-ask the user where the kaizen-backlog repo is.
+**Backlog root** — resolve in this order; first match wins:
+
+1. **Pointer file.** If `~/.config/kaizen-backlog/repo` exists, read it: one line,
+   the absolute path to the backlog repo. That path is the backlog root. If the
+   path does not contain `templates/task.md`, the global install is stale — tell
+   the user and suggest re-running `scripts/install-global.sh` from the backlog
+   clone.
+2. **Inside the backlog.** Otherwise, if the git top-level of the current
+   directory (`git rev-parse --show-toplevel`) contains an `ENGINE_MANIFEST` file
+   with the line `.cursor/skills/kaizen/`, that git top-level is the backlog root.
+3. **Ask.** Otherwise ask the user where the kaizen-backlog repo is, and offer to
+   write the path to `~/.config/kaizen-backlog/repo` so the question is not asked
+   again.
+
+Never hardcode a home-directory path to the backlog in this skill.
 
 ## Commands
 
@@ -69,6 +80,17 @@ Task template is at `templates/task.md` (repo-relative). All frontmatter keys mu
 
 Prefer a `~/` prefix for artifacts outside this repo (e.g. `~/.cursor/skills/foo/SKILL.md`). Use repo-relative paths for artifacts inside this repo.
 
+## Working From Another Project
+
+When the current working directory is not inside the backlog (global install):
+
+- Use absolute paths under the backlog root for every file operation.
+- Run git as `git -C <backlog-root> ...` for staging and commits. Never commit to
+  the project you happen to be in.
+- Regenerate `BOARD.md` at the backlog root, not in the current project.
+- Claude Code may ask permission to write outside the current project. This is
+  expected — approve it for the backlog path.
+
 ## Important
 
 - Every conversation about a task must update the task's Decision Log — this is non-negotiable
@@ -76,3 +98,4 @@ Prefer a `~/` prefix for artifacts outside this repo (e.g. `~/.cursor/skills/foo
 - The task document is the single source of truth, not the conversation
 - Always commit after creating or updating a task
 - To refresh the skill, rule, and task template from the public template: `./scripts/update-engine.sh` (requires an `upstream` remote; does not touch `tasks/`)
+- To install the skill globally (usable from any project): `./scripts/install-global.sh`
