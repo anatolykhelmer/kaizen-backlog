@@ -12,14 +12,16 @@ Git-native task backlog for continuous process improvement (Kaizen).
 
 **Backlog root** — resolve in this order; first match wins:
 
-1. **Pointer file.** If `~/.config/kaizen-backlog/repo` exists, read it: one line,
-   the absolute path to the backlog repo. That path is the backlog root. If the
-   path does not contain `templates/task.md`, the global install is stale — tell
-   the user and suggest re-running `scripts/install-global.sh` from the backlog
-   clone.
-2. **Inside the backlog.** Otherwise, if the git top-level of the current
-   directory (`git rev-parse --show-toplevel`) contains an `ENGINE_MANIFEST` file
-   with the line `.cursor/skills/kaizen/`, that git top-level is the backlog root.
+1. **Inside a backlog.** If the git top-level of the current directory
+   (`git rev-parse --show-toplevel`) contains an `ENGINE_MANIFEST` file with the
+   line `.cursor/skills/kaizen/`, that git top-level is the backlog root. Being
+   inside a backlog wins over the pointer file, so working in another backlog
+   instance (e.g. a team's) never sends tasks to the personal one.
+2. **Pointer file.** Otherwise, if `~/.config/kaizen-backlog/repo` exists, read
+   it: one line, the absolute path to the backlog repo. That path is the backlog
+   root. If the path does not contain `templates/task.md`, the global install is
+   stale — tell the user and suggest re-running `scripts/install-global.sh` from
+   the backlog clone.
 3. **Ask.** Otherwise ask the user where the kaizen-backlog repo is, and offer to
    write the path to `~/.config/kaizen-backlog/repo` so the question is not asked
    again.
@@ -45,7 +47,7 @@ Never hardcode a home-directory path to the backlog in this skill.
 
 ### Update: "update kaizen task {id}"
 
-1. **Find and read** the task file matching the given ID under `tasks/`.
+1. **Find and read** the task file matching the given ID under the backlog root's `tasks/`.
 2. **Add Decision Log entry** with today's date and a summary of the decisions from the current conversation.
 3. **Update any affected sections** — Expected Deliverable, Acceptance Criteria, status, priority, etc.
 4. **Regenerate BOARD.md** if any board-visible field changed (`status`, `priority`, `impact`, `effort`, `title`, `category`).
@@ -74,11 +76,11 @@ Regenerate `BOARD.md` at the backlog root:
 
 ## Template Reference
 
-Task template is at `templates/task.md` (repo-relative). All frontmatter keys must be present. `superseded_by` and `deliverable` may be empty until their respective transitions. `related` may be `[]`.
+Task template is at `templates/task.md` (backlog-root-relative). All frontmatter keys must be present. `superseded_by` and `deliverable` may be empty until their respective transitions. `related` may be `[]`.
 
 ## Deliverable Paths
 
-Prefer a `~/` prefix for artifacts outside this repo (e.g. `~/.cursor/skills/foo/SKILL.md`). Use repo-relative paths for artifacts inside this repo.
+Prefer a `~/` prefix for artifacts outside the backlog repo (e.g. `~/.cursor/skills/foo/SKILL.md`). Use backlog-root-relative paths for artifacts inside the backlog repo.
 
 ## Working From Another Project
 
