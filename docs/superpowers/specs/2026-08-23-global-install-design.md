@@ -21,11 +21,11 @@ Let a user install the `kaizen` skill globally so `"create kaizen task"` works f
 
 Ordered; first hit wins:
 
-1. **Pointer file** `~/.config/kaizen-backlog/repo` — plain text, a single line with the absolute path to the backlog repo. If the file exists, its path is the backlog root. If the path is broken (no `templates/task.md` there), tell the user the global install is stale and suggest re-running `scripts/install-global.sh`.
-2. **In-repo fallback** (template user who never ran the install): if the git top-level of the current directory contains an `ENGINE_MANIFEST` file with a line `.cursor/skills/kaizen/`, that git root is the backlog. This is a content check, not a directory-shape heuristic — the earlier `templates/task.md` + `tasks/` check could false-positive in an unrelated project and is replaced by this.
+1. **Inside a backlog:** if the git top-level of the current directory contains an `ENGINE_MANIFEST` file with a line `.cursor/skills/kaizen/`, that git root is the backlog. This is a content check, not a directory-shape heuristic — the earlier `templates/task.md` + `tasks/` check could false-positive in an unrelated project and is replaced by this. Being inside a backlog wins over the pointer, so a second template instance — e.g. a team backlog — never sends tasks to the personal one.
+2. **Otherwise, pointer file** `~/.config/kaizen-backlog/repo` — plain text, a single line with the absolute path to the backlog repo. If the file exists, its path is the backlog root. If the path is broken (no `templates/task.md` there), tell the user the global install is stale and suggest re-running `scripts/install-global.sh`.
 3. **Ask** the user for the backlog path and offer to run `scripts/install-global.sh` (or at least write the pointer file, with the user's consent).
 
-When the current directory is inside the backlog and the pointer exists, both mechanisms resolve to the same path — no conflict.
+When the current directory is inside the pointed-to backlog itself, both mechanisms resolve to the same path.
 
 ## Pointer file
 

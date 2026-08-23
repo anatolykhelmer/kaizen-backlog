@@ -10,10 +10,23 @@ description: >-
 
 Git-native task backlog for continuous process improvement (Kaizen).
 
-**Repo root:** the git top-level (`git rev-parse --show-toplevel`), or the nearest
-ancestor of the current directory that contains both `templates/task.md` and
-`tasks/`. Never hardcode a home-directory path. If neither method finds a root,
-ask the user where the kaizen-backlog repo is.
+**Backlog root** — resolve in this order; first match wins:
+
+1. **Inside a backlog.** If the git top-level of the current directory
+   (`git rev-parse --show-toplevel`) contains an `ENGINE_MANIFEST` file with the
+   line `.cursor/skills/kaizen/`, that git top-level is the backlog root. Being
+   inside a backlog wins over the pointer file, so working in another backlog
+   instance (e.g. a team's) never sends tasks to the personal one.
+2. **Pointer file.** Otherwise, if `~/.config/kaizen-backlog/repo` exists, read
+   it: one line, the absolute path to the backlog repo. That path is the backlog
+   root. If the path does not contain `templates/task.md`, the global install is
+   stale — tell the user and suggest re-running `scripts/install-global.sh` from
+   the backlog clone.
+3. **Ask.** Otherwise ask the user where the kaizen-backlog repo is, and offer to
+   write the path to `~/.config/kaizen-backlog/repo` so the question is not asked
+   again.
+
+Never hardcode a home-directory path to the backlog in this skill.
 
 ## Commands
 
@@ -27,14 +40,14 @@ ask the user where the kaizen-backlog repo is.
    - Effort (1-5): estimated effort to implement the fix
    - Priority: `critical` | `high` | `medium` | `low` (default: `medium`, or infer from impact/effort)
    - Expected deliverable type (Cursor skill, rule, checklist, code change, ticket, etc.)
-3. **Determine next ID**: scan all files matching `tasks/**/*.md` under the repo root, extract IDs from frontmatter, compute `max + 1` (start at `001`). Zero-pad to 3 digits.
+3. **Determine next ID**: scan all files matching `tasks/**/*.md` under the backlog root, extract IDs from frontmatter, compute `max + 1` (start at `001`). Zero-pad to 3 digits.
 4. **Create task file** at `tasks/{category}/{id}-{slug}.md` using the template at `templates/task.md`. Fill all fields. Write the Trigger section with full context from the conversation. Write a meaningful Problem analysis. Populate initial Decision Log entry.
 5. **Regenerate BOARD.md** (see Board Generation below).
 6. **Git commit**: `kaizen: add task {id} — {slug}`
 
 ### Update: "update kaizen task {id}"
 
-1. **Find and read** the task file matching the given ID under `tasks/`.
+1. **Find and read** the task file matching the given ID under the backlog root's `tasks/`.
 2. **Add Decision Log entry** with today's date and a summary of the decisions from the current conversation.
 3. **Update any affected sections** — Expected Deliverable, Acceptance Criteria, status, priority, etc.
 4. **Regenerate BOARD.md** if any board-visible field changed (`status`, `priority`, `impact`, `effort`, `title`, `category`).
@@ -48,7 +61,7 @@ When changing status:
 
 ## Board Generation
 
-Regenerate `BOARD.md` at the repo root:
+Regenerate `BOARD.md` at the backlog root:
 
 1. Scan all `tasks/**/*.md` files.
 2. Parse YAML frontmatter from each file.
@@ -63,11 +76,22 @@ Regenerate `BOARD.md` at the repo root:
 
 ## Template Reference
 
-Task template is at `templates/task.md` (repo-relative). All frontmatter keys must be present. `superseded_by` and `deliverable` may be empty until their respective transitions. `related` may be `[]`.
+Task template is at `templates/task.md` (backlog-root-relative). All frontmatter keys must be present. `superseded_by` and `deliverable` may be empty until their respective transitions. `related` may be `[]`.
 
 ## Deliverable Paths
 
-Prefer a `~/` prefix for artifacts outside this repo (e.g. `~/.cursor/skills/foo/SKILL.md`). Use repo-relative paths for artifacts inside this repo.
+Prefer a `~/` prefix for artifacts outside the backlog repo (e.g. `~/.cursor/skills/foo/SKILL.md`). Use backlog-root-relative paths for artifacts inside the backlog repo.
+
+## Working From Another Project
+
+When the current working directory is not inside the backlog (global install):
+
+- Use absolute paths under the backlog root for every file operation.
+- Run git as `git -C <backlog-root> ...` for staging and commits. Never commit to
+  the project you happen to be in.
+- Regenerate `BOARD.md` at the backlog root, not in the current project.
+- Claude Code may ask permission to write outside the current project. This is
+  expected — approve it for the backlog path.
 
 ## Important
 
@@ -76,3 +100,4 @@ Prefer a `~/` prefix for artifacts outside this repo (e.g. `~/.cursor/skills/foo
 - The task document is the single source of truth, not the conversation
 - Always commit after creating or updating a task
 - To refresh the skill, rule, and task template from the public template: `./scripts/update-engine.sh` (requires an `upstream` remote; does not touch `tasks/`)
+- To install the skill globally (usable from any project): `./scripts/install-global.sh`

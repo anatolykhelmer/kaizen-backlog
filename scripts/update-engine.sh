@@ -31,6 +31,7 @@ DEFAULT_PATHS=(
   .claude/skills/kaizen
   templates/task.md
   scripts/update-engine.sh
+  scripts/install-global.sh
 )
 
 read_manifest() {

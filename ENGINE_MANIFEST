@@ -6,3 +6,4 @@ ENGINE_MANIFEST
 .claude/skills/kaizen
 templates/task.md
 scripts/update-engine.sh
+scripts/install-global.sh
