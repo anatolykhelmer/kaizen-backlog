@@ -31,7 +31,8 @@ deliverable: ""
 
 ## Acceptance Criteria
 
-- [ ] Deliverable is created and tested
+- [ ] Deliverable is created
+- [ ] Verified on a real case (see Decision Log)
 - [ ] This task's `deliverable` field links to the created artifact
 {additional_criteria}
 

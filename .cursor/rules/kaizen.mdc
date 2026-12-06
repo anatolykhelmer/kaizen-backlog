@@ -32,14 +32,22 @@ New tasks must follow the template in `templates/task.md`. All frontmatter keys 
 ## Status Transitions
 
 ```
-open → in-progress → done
+open → in-progress → verifying → done
+in-progress → done            (allowed; ask about verification)
+verifying → in-progress       (verification failed)
 open → superseded
 in-progress → superseded
+verifying → superseded
 done → superseded
 ```
 
-When moving to `done`: `deliverable` field must be filled, all acceptance criteria checked.
-When moving to `superseded`: `superseded_by` field must link to the replacement task.
+`verifying` means the deliverable exists and is in use, and the task waits for a real case that shows whether the fix works.
+
+- `in-progress → verifying`: `deliverable` field must be filled.
+- `verifying → done`: the Decision Log must have an entry describing the real case (what happened, when, how the fix behaved); all acceptance criteria checked.
+- `in-progress → done`: `deliverable` filled, all acceptance criteria checked. Ask "Was it verified on a real case?" and record the answer in the Decision Log. If not, suggest `verifying`; if the user still closes it, check the "Verified on a real case" criterion as `n/a: {reason}`.
+- `verifying → in-progress`: a Decision Log entry explaining why verification failed is required. Do not change the status without it.
+- `→ superseded`: `superseded_by` field must link to the replacement task.
 
 ## Task IDs
 

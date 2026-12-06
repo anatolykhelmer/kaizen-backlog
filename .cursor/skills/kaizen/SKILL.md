@@ -55,9 +55,24 @@ Never hardcode a home-directory path to the backlog in this skill.
 
 ### Status changes
 
+Statuses: `open` → `in-progress` → `verifying` → `done`, plus `superseded`.
+`verifying` means the deliverable exists and is in use, and the task waits for a
+real case that shows whether the fix works.
+
 When changing status:
-- `done`: Verify `deliverable` field is filled and all acceptance criteria are checked.
-- `superseded`: Verify `superseded_by` links to the replacement task ID.
+- `in-progress → verifying`: Verify the `deliverable` field is filled.
+- `verifying → done`: Verify the Decision Log has an entry describing the real
+  case (what happened, when, how the fix behaved) and all acceptance criteria are
+  checked.
+- `in-progress → done` (allowed, skipping `verifying`): Verify `deliverable` is
+  filled and all acceptance criteria are checked. Ask the user "Was it verified on
+  a real case?" and record the answer in the Decision Log entry. If not, suggest
+  `verifying` instead; if the user still closes it, check the "Verified on a real
+  case" criterion as `n/a: {reason}`.
+- `verifying → in-progress` (verification failed): Require a Decision Log entry
+  explaining why verification failed. Do not change the status without it.
+- `superseded` (from `open`, `in-progress`, `verifying` or `done`): Verify
+  `superseded_by` links to the replacement task ID.
 
 ## Board Generation
 
@@ -69,9 +84,9 @@ Regenerate `BOARD.md` at the backlog root:
 4. Group tasks by `status`.
 5. Within each group, sort by: priority tier (`critical` > `high` > `medium` > `low`), then score descending.
 6. Write BOARD.md with:
-   - Summary table (counts per status)
-   - One section per status with a markdown table: `#`, `Task` (linked), `Category`, `Priority`, `Impact`, `Effort`, `Score`
-   - Empty status sections show `_No {status} tasks._`
+   - Summary table (counts per status), rows in this order: `Open`, `In Progress`, `Verifying`, `Done`, `Superseded`
+   - One section per status, in the same order, with a markdown table: `#`, `Task` (linked), `Category`, `Priority`, `Impact`, `Effort`, `Score`
+   - Empty status sections show: `_No open tasks._`, `_No tasks in progress._`, `_No tasks being verified._`, `_No completed tasks._`, `_No superseded tasks._`
    - Header: `> Auto-generated — do not edit manually.` and `> Last updated: {today's date}`
 
 ## Template Reference
