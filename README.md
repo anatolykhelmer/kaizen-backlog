@@ -51,7 +51,7 @@ Default categories: `code-quality`, `ai-workflow`, `deployment`, `testing`, `pro
 
 Statuses: `open` → `in-progress` → `verifying` → `done` (or `superseded`). `verifying` means the fix is shipped and waits for a real case to prove it; if it fails, the task goes back to `in-progress` with a Decision Log entry saying why.
 
-The skill pulls from `origin` before each change and pushes after it (via `scripts/sync.sh`), so the backlog stays in sync across machines. No `origin` or no network is fine — work stays local until the next successful push. A conflict in `BOARD.md` is resolved automatically; a conflict in a task file stops the skill and is left to you.
+The skill pulls from `origin` before each change and pushes after it (via `scripts/sync.sh`), so the backlog stays in sync across machines. No `origin` or no network is fine — work stays local until the next successful push. A conflict in `BOARD.md` is resolved automatically; a conflict in a task file, or the same task ID created on two machines offline, stops the skill and is left to you. To turn sync off for one clone (for example, a clone of the public template): `git config kaizen.sync false`.
 
 ## Install globally (optional)
 

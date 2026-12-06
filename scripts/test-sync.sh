@@ -212,4 +212,76 @@ run_sync push "$b"
 assert_eq "$STATUS" "0" "no_remote_branch: push should exit 0"
 [[ -n "$(git -C "$b" ls-remote --heads origin feature)" ]] || fail "no_remote_branch: push should create origin/feature"
 
+# --- autostash_conflict: uncommitted edit clashes with origin → exit 3, not silent ---
+make_pair p11
+a="$FIXTURE/p11/a"; b="$FIXTURE/p11/b"
+commit_file "$a" tasks/process/001-x.md "a edit" "a task"
+git -C "$a" push -q origin main
+printf 'b uncommitted\n' > "$b/tasks/process/001-x.md"
+run_sync pull "$b"
+assert_eq "$STATUS" "3" "autostash_conflict: pull should exit 3"
+[[ "$ERR" == *"tasks/process/001-x.md"* ]] || fail "autostash_conflict: stderr should list the file (got '$ERR')"
+[[ "$ERR" == *"stash"* ]] || fail "autostash_conflict: stderr should say the changes are in git stash (got '$ERR')"
+
+# --- untracked_collision: pull fails while origin is reachable → exit 3, not "offline" ---
+make_pair p12
+a="$FIXTURE/p12/a"; b="$FIXTURE/p12/b"
+commit_file "$a" tasks/process/002-y.md "from a" "a 002"
+git -C "$a" push -q origin main
+printf 'untracked in b\n' > "$b/tasks/process/002-y.md"
+run_sync pull "$b"
+assert_eq "$STATUS" "3" "untracked_collision: pull should exit 3"
+[[ "$ERR" != *offline* ]] || fail "untracked_collision: must not claim offline (got '$ERR')"
+
+# --- cherry_pick_in_progress → exit 3 ---
+make_pair p13
+a="$FIXTURE/p13/a"; b="$FIXTURE/p13/b"
+git -C "$b" checkout -q -b side
+commit_file "$b" tasks/process/001-x.md "side edit" "side"
+git -C "$b" checkout -q main
+commit_file "$b" tasks/process/001-x.md "main edit" "main"
+git -C "$b" cherry-pick side >/dev/null 2>&1 || true
+[[ -f "$(git -C "$b" rev-parse --absolute-git-dir)/CHERRY_PICK_HEAD" ]] || fail "cherry_pick_in_progress: setup should leave a stopped cherry-pick"
+run_sync pull "$b"
+assert_eq "$STATUS" "3" "cherry_pick_in_progress: pull should exit 3"
+
+# --- board_modify_delete: BOARD.md deleted locally, changed on origin → abort, exit 3 ---
+make_pair p14
+a="$FIXTURE/p14/a"; b="$FIXTURE/p14/b"
+commit_file "$a" BOARD.md "board from a" "a board"
+git -C "$a" push -q origin main
+git -C "$b" rm -q BOARD.md
+git -C "$b" commit -q -m "b deletes board"
+before="$(git -C "$b" rev-parse HEAD)"
+run_sync pull "$b"
+assert_eq "$STATUS" "3" "board_modify_delete: pull should exit 3"
+no_rebase_in_progress "$b" || fail "board_modify_delete: rebase should be aborted"
+assert_eq "$(git -C "$b" rev-parse HEAD)" "$before" "board_modify_delete: HEAD back to pre-pull"
+
+# --- duplicate_ids: two machines created the same ID offline → exit 3 after pull ---
+make_pair p15
+a="$FIXTURE/p15/a"; b="$FIXTURE/p15/b"
+commit_file "$a" tasks/process/002-foo.md $'---\nid: "002"\n---' "a 002"
+git -C "$a" push -q origin main
+commit_file "$b" tasks/testing/002-bar.md $'---\nid: "002"\n---' "b 002"
+run_sync pull "$b"
+assert_eq "$STATUS" "3" "duplicate_ids: pull should exit 3"
+[[ "$ERR" == *"002"* && "$ERR" == *"002-foo.md"* && "$ERR" == *"002-bar.md"* ]] \
+  || fail "duplicate_ids: stderr should name the ID and both files (got '$ERR')"
+
+# --- opt_out: git config kaizen.sync false → both subcommands are no-ops ---
+make_pair p16
+a="$FIXTURE/p16/a"; b="$FIXTURE/p16/b"
+git -C "$b" config kaizen.sync false
+commit_file "$a" tasks/process/002-y.md "from a" "a 002"
+git -C "$a" push -q origin main
+run_sync pull "$b"
+assert_eq "$STATUS" "0" "opt_out: pull should exit 0"
+[[ ! -f "$b/tasks/process/002-y.md" ]] || fail "opt_out: pull should not fetch"
+commit_file "$b" BOARD.md "b local" "b local"
+run_sync push "$b"
+assert_eq "$STATUS" "0" "opt_out: push should exit 0"
+[[ "$(git -C "$b" ls-remote origin refs/heads/main | cut -f1)" != "$(git -C "$b" rev-parse HEAD)" ]] \
+  || fail "opt_out: push should not send commits"
+
 echo "OK: test-sync"

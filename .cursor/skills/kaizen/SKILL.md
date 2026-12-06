@@ -95,7 +95,11 @@ paths:
    It always exits `0`. Relay any `sync:` warning to the user in one line (the
    commit is safe locally and goes out with the next successful push).
 
-No `origin` remote: both steps are silent no-ops.
+No `origin` remote, or `git config kaizen.sync false` in the backlog clone: both
+steps are silent no-ops.
+
+Pull also exits non-zero when two machines created the same task ID offline; show
+the listed files and offer to renumber one of each pair to the next free ID.
 
 A board-only regeneration follows the same pull → commit
 (`kaizen: regenerate board`) → push sequence.
