@@ -32,6 +32,7 @@ DEFAULT_PATHS=(
   templates/task.md
   scripts/update-engine.sh
   scripts/install-global.sh
+  scripts/sync.sh
 )
 
 read_manifest() {

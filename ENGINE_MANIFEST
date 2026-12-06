@@ -7,3 +7,4 @@ ENGINE_MANIFEST
 templates/task.md
 scripts/update-engine.sh
 scripts/install-global.sh
+scripts/sync.sh
