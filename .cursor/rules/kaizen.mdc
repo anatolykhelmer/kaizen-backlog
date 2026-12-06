@@ -29,6 +29,8 @@ New tasks must follow the template in `templates/task.md`. All frontmatter keys 
 - Task update: `kaizen: update task {id} — {summary}`
 - Board-only regen: `kaizen: regenerate board`
 
+Every skill commit is preceded by `scripts/sync.sh pull` and followed by `scripts/sync.sh push` (`origin` only; see the skill's Sync section).
+
 ## Status Transitions
 
 ```

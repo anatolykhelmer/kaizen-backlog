@@ -40,18 +40,18 @@ Never hardcode a home-directory path to the backlog in this skill.
    - Effort (1-5): estimated effort to implement the fix
    - Priority: `critical` | `high` | `medium` | `low` (default: `medium`, or infer from impact/effort)
    - Expected deliverable type (Cursor skill, rule, checklist, code change, ticket, etc.)
-3. **Determine next ID**: scan all files matching `tasks/**/*.md` under the backlog root, extract IDs from frontmatter, compute `max + 1` (start at `001`). Zero-pad to 3 digits.
+3. **Sync pull** (see Sync below), then **determine next ID**: scan all files matching `tasks/**/*.md` under the backlog root, extract IDs from frontmatter, compute `max + 1` (start at `001`). Zero-pad to 3 digits.
 4. **Create task file** at `tasks/{category}/{id}-{slug}.md` using the template at `templates/task.md`. Fill all fields. Write the Trigger section with full context from the conversation. Write a meaningful Problem analysis. Populate initial Decision Log entry.
 5. **Regenerate BOARD.md** (see Board Generation below).
-6. **Git commit**: `kaizen: add task {id} — {slug}`
+6. **Git commit**: `kaizen: add task {id} — {slug}`, then **Sync push**.
 
 ### Update: "update kaizen task {id}"
 
-1. **Find and read** the task file matching the given ID under the backlog root's `tasks/`.
+1. **Sync pull** (see Sync below), then **find and read** the task file matching the given ID under the backlog root's `tasks/`.
 2. **Add Decision Log entry** with today's date and a summary of the decisions from the current conversation.
 3. **Update any affected sections** — Expected Deliverable, Acceptance Criteria, status, priority, etc.
-4. **Regenerate BOARD.md** if any board-visible field changed (`status`, `priority`, `impact`, `effort`, `title`, `category`).
-5. **Git commit**: `kaizen: update task {id} — {summary}`
+4. **Regenerate BOARD.md** if any board-visible field changed (`status`, `priority`, `impact`, `effort`, `title`, `category`), or if Sync pull asked for it.
+5. **Git commit**: `kaizen: update task {id} — {summary}`, then **Sync push**.
 
 ### Status changes
 
@@ -73,6 +73,32 @@ When changing status:
   explaining why verification failed. Do not change the status without it.
 - `superseded` (from `open`, `in-progress`, `verifying` or `done`): Verify
   `superseded_by` links to the replacement task ID.
+
+## Sync
+
+The backlog may live on several machines. Every skill change is wrapped in a
+pull before and a push after, against the `origin` remote only (never
+`upstream`). The script does the git work; from another project use absolute
+paths:
+
+1. **Pull** — before reading tasks or computing an ID:
+   `<backlog-root>/scripts/sync.sh pull <backlog-root>`
+   - Exit `0`: continue. If stdout contains
+     `sync: BOARD.md conflict resolved — regenerate BOARD.md`, regenerate
+     `BOARD.md` as part of this change, even if no board-visible field changed.
+   - Any `sync:` line on stderr with exit `0` (offline, detached HEAD): continue
+     and tell the user in one line.
+   - Non-zero exit: stop. Show the output to the user; do not edit tasks.
+2. **Change and commit** as the command describes.
+3. **Push** — after the commit:
+   `<backlog-root>/scripts/sync.sh push <backlog-root>`
+   It always exits `0`. Relay any `sync:` warning to the user in one line (the
+   commit is safe locally and goes out with the next successful push).
+
+No `origin` remote: both steps are silent no-ops.
+
+A board-only regeneration follows the same pull → commit
+(`kaizen: regenerate board`) → push sequence.
 
 ## Board Generation
 
